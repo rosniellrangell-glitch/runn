@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RUNN
 
-## Getting Started
+Entrenador personal y guía de alimentación: rutinas y menús de 7 días personalizados, seguimiento y proyecciones honestas.
 
-First, run the development server:
+Stack: **Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Supabase (Postgres + Auth + Storage) · Zod · Vitest**.
+Decisiones de arquitectura y plan por fases: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+
+## Requisitos
+
+- Node.js 20.9 o superior
+- Para desarrollo local con base de datos: Docker (Supabase local) **o** un proyecto en [supabase.com](https://supabase.com)
+
+## Puesta en marcha (local, con Supabase en Docker)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start        # aplica migraciones y la semilla del catálogo
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copia en `.env.local` los valores que imprime `supabase start` (`API URL` → `NEXT_PUBLIC_SUPABASE_URL`, `anon key`/publishable → `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev               # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Los correos de verificación y recuperación se ven en el buzón de pruebas: http://127.0.0.1:54324
 
-## Learn More
+## Con un proyecto de Supabase en la nube
 
-To learn more about Next.js, take a look at the following resources:
+1. Crea el proyecto y enlázalo: `npx supabase link --project-ref <ref>`.
+2. Aplica el esquema: `npx supabase db push`.
+3. Carga el catálogo: ejecuta `supabase/seed/catalog.sql` en el editor SQL (o `psql`).
+4. En *Authentication → URL Configuration* define `Site URL` y añade `https://tu-dominio/auth/confirm` a las URLs de redirección.
+5. Activa *Confirm email*, contraseña mínima de 10 caracteres con letras y números, y revisa los límites de *Rate Limits*.
+6. Configura las variables de entorno en tu plataforma de despliegue (nunca en el código).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Compilación de producción |
+| `npm test` | Pruebas de los motores (energía, menús, rutinas, progresión, proyección) |
+| `npm run test:db` | Aplica migraciones en un Postgres temporal y prueba RLS, alta y consentimientos |
+| `npm run db:seed:generate` | Regenera `supabase/seed/catalog.sql` desde los catálogos TypeScript |
+| `npm run typecheck` / `npm run lint` | Tipos y lint |
 
-## Deploy on Vercel
+## Estructura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/lib/engine/     Motores puros y deterministas (sin red, con pruebas)
+src/lib/services/   Persistencia de planes y consultas (servidor)
+src/lib/dal.ts      Identidad verificada del usuario (getClaims)
+src/app/(app)/      Área privada · (auth) acceso · (onboarding) bienvenida · (marketing) landing y legal
+supabase/           Migraciones, semilla y configuración local
+tests/              Unitarias (Vitest) y SQL (RLS)
+```

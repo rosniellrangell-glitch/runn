@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
+/* ── RUNN design tokens ── modo oscuro como experiencia principal */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #101112;
+  --surface: #191b1d;
+  --raised: #22252a;
+  --line: #2e3237;
+  --chalk: #eceee6;
+  --mute: #9aa198;
+  --faint: #6b716a;
+  --lime: #c8f23a;
+  --lime-dim: #8fae22;
+  --on-lime: #101112;
+  --amber: #f2b544;
+  --danger: #ff6b5a;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-chalk: var(--chalk);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-lime: var(--lime);
+  --color-lime-dim: var(--lime-dim);
+  --color-on-lime: var(--on-lime);
+  --color-amber: var(--amber);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --radius-card: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--bg); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--chalk);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display expandido: cifras y titulares */
+.display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+
+/* Pista: carriles de atletismo como medida de progreso */
+.track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%),
+    var(--raised);
+  overflow: hidden;
+}
+.track > span {
+  position: absolute; inset: 0 auto 0 0;
+  background: var(--lime);
+  border-radius: 999px;
+  transition: width 600ms cubic-bezier(.2,.8,.2,1);
+}
+.track[data-over="true"] > span { background: var(--amber); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
