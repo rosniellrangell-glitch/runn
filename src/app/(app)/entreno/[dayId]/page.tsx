@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getUserBundle } from "@/lib/dal";
 import { getActiveProgram } from "@/lib/services/queries";
-import { Card, Notice } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
+import { startSession } from "../actions";
 import { es } from "@/lib/i18n/es";
 
 export const metadata: Metadata = { title: "Sesión" };
@@ -53,7 +54,9 @@ export default async function DayPage({ params }: { params: Promise<{ dayId: str
           </li>
         ))}
       </ol>
-      <Notice>El registro de series y el modo de entrenamiento activo con temporizador de descanso llegan en la fase 5.</Notice>
+      <form action={startSession.bind(null, day.id)} className="sticky bottom-20 lg:bottom-6">
+        <Button size="lg" type="submit" className="w-full shadow-lg shadow-black/40">Empezar sesión</Button>
+      </form>
     </div>
   );
 }

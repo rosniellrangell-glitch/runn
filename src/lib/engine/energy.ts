@@ -94,6 +94,11 @@ export function deficitBlockers(age: number, health?: HealthFlags, bmiValue?: nu
   return out;
 }
 
+/** Mínimo de energía que nunca se rebasa al aplicar déficits o ajustes semanales. */
+export function safeMinimumKcal(sex: "female" | "male" | undefined, bmr: number): number {
+  return Math.max(KCAL_FLOOR[sex ?? "unspecified"], Math.round(bmr));
+}
+
 const round = (n: number, step = 1) => Math.round(n / step) * step;
 
 export function computeEnergy(input: EnergyInput): EnergyResult {

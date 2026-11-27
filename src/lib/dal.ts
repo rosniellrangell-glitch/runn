@@ -29,7 +29,7 @@ export type GoalRow = {
   id: string; goal: "gain_muscle" | "lose_fat" | "recomposition" | "endurance" | "maintain";
   experience: "beginner" | "intermediate" | "advanced"; training_days: number[]; session_minutes: number;
   location: "gym" | "home" | "outdoor"; equipment: string[]; limitations: string[];
-  daily_activity: "sedentary" | "light" | "moderate" | "high"; target_weight_kg: number | null; expectations: string | null;
+  daily_activity: "sedentary" | "light" | "moderate" | "high"; target_weight_kg: number | null; expectations: string | null; created_at: string;
 };
 export type NutritionPrefsRow = {
   style: "balanced" | "budget" | "high_protein" | "traditional" | "vegetarian" | "lactose_free"; meals_per_day: 3 | 4 | 5;

@@ -42,9 +42,9 @@ function Choice<T extends string>({ value, options, onChange, labels, name }: { 
   );
 }
 
-export function Wizard({ name, foods }: { name: string; foods: Food[] }) {
+export function Wizard({ name, foods, initial: start0, editing = false }: { name: string; foods: Food[]; initial?: Partial<OnboardingInput>; editing?: boolean }) {
   const [step, setStep] = useState(0);
-  const [v, setV] = useState<OnboardingInput>(initial);
+  const [v, setV] = useState<OnboardingInput>({ ...initial, ...start0 });
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const set = <K extends keyof OnboardingInput>(k: K, val: OnboardingInput[K]) => setV((p) => ({ ...p, [k]: val }));
@@ -80,7 +80,7 @@ export function Wizard({ name, foods }: { name: string; foods: Food[] }) {
       <div className="mt-8 flex flex-col gap-7">
         {step === 0 && (
           <>
-            <h1 className="display text-4xl font-black">{name ? `Hola, ${name}.` : "Hola."} Empecemos por ti.</h1>
+            <h1 className="display text-4xl font-black">{editing ? "Actualiza tus datos" : <>{name ? `Hola, ${name}.` : "Hola."} Empecemos por ti.</>}</h1>
             <Field label="Unidades">
               <div className="flex gap-2">
                 <Chip on={!imperial} onClick={() => set("unit_system", "metric")}>kg · cm</Chip>
@@ -258,7 +258,11 @@ export function Wizard({ name, foods }: { name: string; foods: Food[] }) {
                 <div key={k}><dt className="text-faint">{k}</dt><dd className="mt-0.5 font-medium">{val}</dd></div>
               ))}
             </dl>
-            <p className="text-sm text-mute">Generaremos tu rutina y tu menú de 7 días. Podrás cambiar cualquier dato después desde tu perfil.</p>
+            <p className="text-sm text-mute">
+              {editing
+                ? "Al guardar regeneraremos tu rutina y tu menú de esta semana con los nuevos datos. Tus registros, tu historial y las cargas de los ejercicios que se mantengan se conservan."
+                : "Generaremos tu rutina y tu menú de 7 días. Podrás cambiar cualquier dato después desde tu perfil."}
+            </p>
           </>
         )}
 
@@ -269,7 +273,7 @@ export function Wizard({ name, foods }: { name: string; foods: Food[] }) {
           {step < STEPS.length - 1 ? (
             <Button type="button" size="lg" onClick={next}>Continuar</Button>
           ) : (
-            <Button type="button" size="lg" onClick={submit} disabled={pending} aria-busy={pending}>{pending ? "Generando tu plan…" : "Generar mi plan"}</Button>
+            <Button type="button" size="lg" onClick={submit} disabled={pending} aria-busy={pending}>{pending ? "Generando tu plan…" : editing ? "Guardar y regenerar" : "Generar mi plan"}</Button>
           )}
         </div>
       </div>

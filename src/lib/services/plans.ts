@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { computeEnergy, ageFromBirthDate, type EnergyResult } from "@/lib/engine/energy";
+import { computeEnergy, ageFromBirthDate, safeMinimumKcal, type EnergyResult } from "@/lib/engine/energy";
 import { generateWeekPlan, type Restrictions } from "@/lib/engine/meal-plan";
 import { generateProgram } from "@/lib/engine/workout";
 import type { Allergen, HealthCondition, Limitation } from "@/lib/engine/types";
@@ -47,8 +47,13 @@ export async function generateAndSaveMealPlan(supabase: SupabaseClient, userId: 
   const energy = energyFor(ctx);
   const targets = { ...energy.target };
   if (opts.calorieDelta) {
-    targets.kcal += opts.calorieDelta;
-    targets.carbs_g = Math.max(0, targets.carbs_g + Math.round(opts.calorieDelta / 4));
+    // Los ajustes semanales nunca bajan del mínimo seguro ni aplican déficit si no está permitido.
+    let delta = opts.calorieDelta;
+    if (delta < 0 && !energy.deficit_allowed) delta = 0;
+    const min = safeMinimumKcal(ctx.profile.sex ?? undefined, energy.bmr);
+    if (targets.kcal + delta < min) delta = Math.min(0, min - targets.kcal);
+    targets.kcal += delta;
+    targets.carbs_g = Math.max(0, targets.carbs_g + Math.round(delta / 4));
   }
   const restrictions: Restrictions = {
     allergies: ctx.prefs.allergies as Allergen[],
@@ -69,7 +74,7 @@ export async function generateAndSaveMealPlan(supabase: SupabaseClient, userId: 
     .from("meal_plans")
     .insert({
       user_id: userId, week_start: week, seed, engine_version: plan.engine_version,
-      targets: { ...targets, tdee: energy.tdee, tdee_range: energy.tdee_range, bmr: energy.bmr, notices: energy.notices, deficit_allowed: energy.deficit_allowed },
+      targets: { ...targets, calorie_delta: opts.calorieDelta ?? 0, tdee: energy.tdee, tdee_range: energy.tdee_range, bmr: energy.bmr, notices: energy.notices, deficit_allowed: energy.deficit_allowed },
     })
     .select("id")
     .single();
@@ -103,6 +108,12 @@ export async function generateAndSaveProgram(supabase: SupabaseClient, userId: s
     exercises: catalog.exercises,
   });
 
+  // Conserva las cargas de trabajo conseguidas en la rutina anterior para los ejercicios que se repiten.
+  const { data: oldLoads } = await supabase
+    .from("program_exercises").select("exercise_slug, load_kg, program_days!inner(workout_programs!inner(active))")
+    .eq("user_id", userId).eq("program_days.workout_programs.active", true).not("load_kg", "is", null);
+  const loads = new Map((oldLoads ?? []).map((r) => [r.exercise_slug as string, Number(r.load_kg)]));
+
   await supabase.from("workout_programs").update({ active: false }).eq("user_id", userId).eq("active", true);
   const { data: prog, error } = await supabase
     .from("workout_programs")
@@ -122,6 +133,7 @@ export async function generateAndSaveProgram(supabase: SupabaseClient, userId: s
       day.exercises.map((p, i) => ({
         day_id: d.id, user_id: userId, position: i, exercise_slug: p.exercise_slug, sets: p.sets, rep_min: p.rep_min, rep_max: p.rep_max,
         duration_seconds: p.duration_seconds ?? null, rest_seconds: p.rest_seconds, target_rir: p.target_rir, load_guidance: p.load_guidance,
+        load_kg: loads.get(p.exercise_slug) ?? null,
       })),
     );
     if (eErr) throw new Error("No pudimos guardar los ejercicios de la rutina.");

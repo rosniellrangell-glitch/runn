@@ -112,6 +112,21 @@ Riesgos pendientes y controles no implementados se listan en el **Estado**.
 | Progresión de cargas y de calorías, proyecciones con 3 escenarios | ✅ motor | 12 pruebas — **la revisión semanal automática que los aplica es Fase 5** |
 | Pantallas: Hoy, plan semanal, comida, compras, entrenamiento, sesión, ejercicio, progreso (peso + gráfica + proyección), perfil | ✅ | E2E |
 
+### Fase 5: implementado y verificado (2026-11-27)
+
+| Área | Verificación |
+|---|---|
+| Modo entreno activo: series (peso, reps, RIR), temporizador de descanso con vibración, valoración por ejercicio, cierre con esfuerzo y recuperación | E2E |
+| Progresión automática de cargas al cerrar la sesión (doble progresión + valoración) y resumen "para la próxima sesión" | E2E (20 kg × 12 → sube a 21 kg) |
+| Diario: alimentos del catálogo (macros calculados en servidor), registro libre marcado como estimación propia, agua, sueño | E2E |
+| Medidas corporales, corrección de pesajes, historial de sesiones | E2E |
+| Racha de constancia (no penaliza el día en curso) | 3 pruebas unitarias |
+| Revisión semanal: adherencia, RPE, recuperación, sueño, tendencia; ajuste ±100 kcal solo con ≥2 semanas de datos y ≥70 % de adherencia; acumulado limitado a ±400 kcal y nunca por debajo del mínimo seguro | 4 unitarias + E2E |
+| Fotos privadas: consentimiento explícito, recodificación en el navegador (elimina EXIF/GPS), bucket privado, URLs firmadas de 2 min, comparador deslizante accesible con teclado, borrado definitivo de archivo y metadatos, retirar consentimiento borra todo | E2E + `tests/sql/30_phase5.sql` |
+| Editar perfil y regenerar plan conservando cargas de trabajo | E2E |
+
+Sin análisis de fotos por IA: no se implementa porque no aporta mediciones fiables; la app lo explica al usuario.
+
 ### Limitaciones conocidas
 
 - El ajuste de menús optimiza calorías y proteína; carbohidratos y grasas pueden desviarse ±20 % en algunos días (se muestra en ámbar). Pendiente: ajuste de 3 factores.
@@ -122,7 +137,7 @@ Riesgos pendientes y controles no implementados se listan en el **Estado**.
 
 ### Pendiente por fase
 
-- **Fase 5**: modo entrenamiento activo con registro de series y temporizador, registro de comidas libres, agua y sueño, medidas corporales, fotos privadas con comparador deslizante, revisión semanal automática, rachas, edición de perfil.
+- **Fase 5**: ✅ completada. Pendiente menor: la revisión semanal se lanza con un botón; el aviso automático cada lunes llegará con las notificaciones (fase 8).
 - **Fase 6**: asistente IA (API de Claude desde el servidor, contexto autorizado, límites diarios, guardas médicas).
 - **Fase 7**: Stripe Billing (prueba 30 días, US$5/mes, Checkout, portal, webhooks firmados, `trial_claims`).
 - **Fase 8**: panel de administración, exportación y eliminación de cuenta, notificaciones, CSP con nonces, limitador distribuido, auditoría, pruebas de seguridad.

@@ -6,6 +6,7 @@ import { onboardingSchema } from "@/lib/validation/onboarding";
 import { generateAndSaveMealPlan, generateAndSaveProgram, type UserContext } from "@/lib/services/plans";
 import { LEGAL_VERSION } from "@/lib/validation/auth";
 import { NoCompatibleMealsError } from "@/lib/engine/meal-plan";
+import { revalidatePath } from "next/cache";
 
 export type OnboardingResult = { error?: string; field?: string } | undefined;
 
@@ -73,6 +74,8 @@ export async function completeOnboarding(raw: unknown): Promise<OnboardingResult
     return { error: e instanceof Error ? e.message : "No pudimos generar tu plan." };
   }
 
-  await supabase.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", id);
-  redirect("/hoy?nuevo=1");
+  const firstTime = !profile.onboarding_completed_at;
+  if (firstTime) await supabase.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", id);
+  revalidatePath("/", "layout");
+  redirect(firstTime ? "/hoy?nuevo=1" : "/perfil?actualizado=1");
 }

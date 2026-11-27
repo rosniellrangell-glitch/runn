@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getUserBundle } from "@/lib/dal";
 import { getActiveProgram, getCurrentMealPlan, sumMacros, todayIndex } from "@/lib/services/queries";
+import { getStreak, localDate } from "@/lib/services/tracking";
 import { ButtonLink, Card, EmptyState, Notice, Stat, Track } from "@/components/ui";
 import { MealCheck } from "@/components/meal-actions";
 import { es } from "@/lib/i18n/es";
@@ -11,13 +12,21 @@ export const metadata: Metadata = { title: "Hoy" };
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ nuevo?: string }> }) {
   const { nuevo } = await searchParams;
   const { user, profile, goal, weighIns } = await getUserBundle();
-  const [current, program] = await Promise.all([getCurrentMealPlan(user.supabase, user.id), getActiveProgram(user.supabase, user.id)]);
   const tz = profile.timezone ?? "UTC";
   const today = todayIndex(tz);
+  const todayDate = localDate(tz);
+  const [current, program, streak, { data: extraLogs }, { data: openSession }, { data: daily }] = await Promise.all([
+    getCurrentMealPlan(user.supabase, user.id),
+    getActiveProgram(user.supabase, user.id),
+    getStreak(user.supabase, user.id, todayDate),
+    user.supabase.from("food_logs").select("kcal, protein_g, carbs_g, fat_g").eq("user_id", user.id).eq("log_date", todayDate),
+    user.supabase.from("workout_sessions").select("id").eq("user_id", user.id).is("ended_at", null).maybeSingle(),
+    user.supabase.from("daily_logs").select("water_ml").eq("user_id", user.id).eq("log_date", todayDate).maybeSingle(),
+  ]);
 
   const todayMeals = current?.meals.filter((m) => m.day_index === today) ?? [];
   const done = todayMeals.filter((m) => m.completed_at);
-  const eaten = sumMacros(done);
+  const eaten = sumMacros([...done, ...(extraLogs ?? [])]);
   const targets = current?.plan.targets;
   const workout = program?.days.find((d) => d.weekday === today);
   const nextWorkout = workout ?? program?.days.find((d) => d.weekday > today) ?? program?.days[0];
@@ -34,6 +43,11 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         {goal && <p className="mt-2 text-mute">Objetivo: {es.goal[goal.goal].toLowerCase()}</p>}
       </header>
 
+      {openSession && (
+        <Notice title="Tienes una sesión en curso">
+          <Link href={`/entreno/sesion/${openSession.id}`} className="text-lime underline">Continuar la sesión</Link>
+        </Notice>
+      )}
       {nuevo && <Notice title="Tu plan está listo">Revisa tu menú de la semana y tu rutina. Todo lo que ves son estimaciones que ajustaremos con tus registros.</Notice>}
       {targets?.notices?.filter((n) => n.code !== "no_sex_data").map((n) => <Notice key={n.code} tone="warn">{n.message}</Notice>)}
 
@@ -68,7 +82,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-faint">Las cantidades consumidas se estiman a partir de las comidas que marcas como hechas.</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-faint">Estimado a partir de las comidas marcadas y de lo que anotas en el diario.</p>
+                <Link href="/diario" className="text-sm text-lime">Anotar algo fuera del plan</Link>
+              </div>
             </>
           ) : (
             <EmptyState title="Aún no tienes menú" action={<ButtonLink href="/plan">Generar menú</ButtonLink>}>Genera tu menú semanal para ver tus objetivos del día.</EmptyState>
@@ -96,6 +113,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <Card>
             <h2 className="font-semibold">Tu semana</h2>
             <div className="mt-4 grid grid-cols-2 gap-5">
+              <Stat value={streak} unit={streak === 1 ? "día" : "días"} label="de constancia" />
+              <Stat value={((daily?.water_ml ?? 0) / 1000).toLocaleString("es", { maximumFractionDigits: 2 })} unit="l" label="de agua hoy" />
               <Stat value={weekMeals.length ? Math.round((weekDone / weekMeals.length) * 100) : 0} unit="%" label="comidas del plan hechas" />
               <Stat value={latest ? latest.weight_kg.toLocaleString("es") : "—"} unit={latest ? "kg" : undefined} label={latest ? `peso registrado el ${new Date(latest.date + "T12:00:00").toLocaleDateString("es", { day: "numeric", month: "short" })}` : "sin pesajes"} />
             </div>

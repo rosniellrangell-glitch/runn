@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getUserBundle, requireUser } from "@/lib/dal";
 import { generateAndSaveMealPlan } from "@/lib/services/plans";
+import { cumulativeCalorieDelta } from "@/lib/services/tracking";
 
 const uuid = z.uuid();
 
@@ -47,7 +48,8 @@ export async function regenerateMealPlan(): Promise<{ error?: string } | undefin
   const weight = weighIns[0]?.weight_kg;
   if (!weight) return { error: "Registra tu peso actual en Progreso para calcular el menú." };
   try {
-    await generateAndSaveMealPlan(user.supabase, user.id, { profile, goal, prefs, health, weight_kg: weight });
+    const calorieDelta = await cumulativeCalorieDelta(user.supabase, user.id, goal.created_at);
+    await generateAndSaveMealPlan(user.supabase, user.id, { profile, goal, prefs, health, weight_kg: weight }, { calorieDelta });
   } catch (e) {
     return { error: e instanceof Error ? e.message : "No pudimos generar el menú." };
   }
