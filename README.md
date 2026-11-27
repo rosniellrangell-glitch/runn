@@ -15,10 +15,10 @@ Decisiones de arquitectura y plan por fases: [`docs/ARQUITECTURA.md`](docs/ARQUI
 ```bash
 npm install
 npx supabase start        # aplica migraciones y la semilla del catálogo
-cp .env.example .env.local
+npm run setup:env         # crea .env.local con los datos de tu Supabase local
 ```
 
-Copia en `.env.local` los valores que imprime `supabase start` (`API URL` → `NEXT_PUBLIC_SUPABASE_URL`, `anon key`/publishable → `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `service_role key` → `SUPABASE_SERVICE_ROLE_KEY`).
+`setup:env` funciona en Windows, macOS y Linux, no muestra claves por pantalla y conserva otras variables que ya tengas en `.env.local`.
 
 ```bash
 npm run dev               # http://localhost:3000
@@ -43,6 +43,7 @@ Los correos de verificación y recuperación se ven en el buzón de pruebas: htt
 | `npm run build` | Compilación de producción |
 | `npm test` | Pruebas de los motores (energía, menús, rutinas, progresión, proyección) |
 | `npm run test:db` | Aplica migraciones en un Postgres temporal y prueba RLS, alta y consentimientos |
+| `npm run setup:env` | Crea o actualiza `.env.local` desde el Supabase local |
 | `npm run db:seed:generate` | Regenera `supabase/seed/catalog.sql` desde los catálogos TypeScript |
 | `npm run typecheck` / `npm run lint` | Tipos y lint |
 
