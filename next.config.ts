@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 // Cabeceras de seguridad aplicadas a todas las rutas.
@@ -22,6 +23,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   turbopack: {
+    // Fija la raíz al proyecto: evita que un package-lock.json en una carpeta superior la confunda.
+    root: path.join(__dirname),
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
     },
