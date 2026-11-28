@@ -11,7 +11,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const { user, profile, goal, prefs } = await getUserBundle();
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <h1 className="display text-4xl font-black">Perfil</h1>
+      <h1 className="display text-3xl font-bold sm:text-4xl">Perfil</h1>
       {actualizado && <Notice title="Datos actualizados">Regeneramos tu rutina y tu menú con la nueva información.</Notice>}
       <Card>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">

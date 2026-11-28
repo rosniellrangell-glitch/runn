@@ -13,7 +13,7 @@ export function MealCheck({ id, done, label }: { id: string; done: boolean; labe
       aria-label={optimistic ? `Desmarcar ${label}` : `Marcar ${label} como comida`}
       disabled={pending}
       onClick={() => start(async () => { setOptimistic(!optimistic); try { await toggleMealCompleted(id, !optimistic); } catch { setOptimistic(optimistic); } })}
-      className={cx("grid size-11 shrink-0 place-items-center rounded-full border-2 transition-colors", optimistic ? "border-lime bg-lime text-on-lime" : "border-line text-transparent hover:border-mute")}
+      className={cx("grid size-11 shrink-0 place-items-center rounded-full border-2 transition-colors", optimistic ? "border-accent bg-accent text-on-accent" : "border-line text-transparent hover:border-mute")}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 12l5 5 9-10" /></svg>
     </button>

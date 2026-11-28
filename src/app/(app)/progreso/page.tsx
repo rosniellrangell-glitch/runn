@@ -40,7 +40,7 @@ export default async function ProgressPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-4xl font-black">Progreso</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Progreso</h1>
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/diario" variant="ghost">Diario</ButtonLink>
           <ButtonLink href="/progreso/fotos" variant="ghost">Fotos</ButtonLink>
@@ -132,7 +132,7 @@ export default async function ProgressPage() {
               const mins = Math.round((new Date(s.ended_at!).getTime() - new Date(s.started_at).getTime()) / 60000);
               return (
                 <li key={s.id}>
-                  <Link href={`/entreno/sesion/${s.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-lime">
+                  <Link href={`/entreno/sesion/${s.id}`} className="flex items-center justify-between gap-3 py-3 hover:text-accent-ink">
                     <span>{day?.name ?? "Entrenamiento"}<span className="block text-xs text-mute">{new Date(s.started_at).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "short" })}</span></span>
                     <span className="num shrink-0 text-sm text-mute">{mins} min · esfuerzo {s.session_rpe}/10</span>
                   </Link>

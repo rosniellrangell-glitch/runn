@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { discardSession, finishSession, logSet, removeSet, sendFeedback } from "@/app/(app)/entreno/actions";
 import { Button, Card, cx, Notice } from "./ui";
+import { ExerciseGuide } from "./exercise-guide";
 
 export type ActiveExercise = {
   slug: string; name: string; timed: boolean; sets: number; rep_min: number; rep_max: number; duration_seconds: number | null;
   rest_seconds: number; target_rir: number; load_kg: number | null; load_guidance: string; last: string | null;
+  primary: string[]; secondary: string[]; cues: string[]; errors: string[];
 };
 export type LoggedSet = { exercise_slug: string; set_number: number; weight_kg: number | null; reps: number | null; duration_seconds: number | null; rir: number | null };
 
@@ -29,7 +31,7 @@ function RestTimer({ endsAt, onDone }: { endsAt: number; onDone: () => void }) {
     <div role="timer" aria-live="polite" className="fixed inset-x-0 bottom-16 z-30 mx-auto flex max-w-lg items-center justify-between gap-4 rounded-t-3xl border border-b-0 border-line bg-raised px-6 py-4 lg:bottom-6 lg:rounded-3xl lg:border-b">
       <div>
         <p className="text-xs text-mute">Descanso</p>
-        <p className="display num text-4xl font-black text-lime">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>
+        <p className="display num text-4xl font-extrabold text-accent-ink">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>
       </div>
       <Button variant="ghost" onClick={onDone}>Saltar</Button>
     </div>
@@ -66,9 +68,9 @@ function SetRow({ ex, n, saved, onSaved, onRemoved, sessionId }: {
       }
     });
 
-  const input = "h-11 w-full min-w-0 rounded-xl border border-line bg-bg px-1 text-center text-base text-chalk num focus:border-lime focus:outline-none";
+  const input = "h-11 w-full min-w-0 rounded-xl border border-line bg-bg px-1 text-center text-base text-chalk num focus:border-accent focus:outline-none";
   return (
-    <li className={cx("grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 rounded-2xl p-1.5 sm:gap-2 sm:p-2", done && "bg-lime/10")}>
+    <li className={cx("grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5 rounded-2xl p-1.5 sm:gap-2 sm:p-2", done && "bg-accent/10")}>
       <span className="text-center text-sm text-mute">{n}</span>
       {ex.timed ? <span className="text-center text-xs text-faint">—</span> : (
         <input aria-label={`Peso serie ${n} (kg)`} inputMode="decimal" type="number" step="0.5" min="0" placeholder="–" value={weight} onChange={(e) => setWeight(e.target.value)} className={input} />
@@ -81,7 +83,7 @@ function SetRow({ ex, n, saved, onSaved, onRemoved, sessionId }: {
       )}
       <div className="flex items-center">
         <button type="button" onClick={save} disabled={pending} aria-label={done ? `Actualizar serie ${n}` : `Guardar serie ${n}`}
-          className={cx("grid size-11 place-items-center rounded-full border-2", done ? "border-lime bg-lime text-on-lime" : "border-line text-mute hover:border-mute")}>
+          className={cx("grid size-11 place-items-center rounded-full border-2", done ? "border-accent bg-accent text-on-accent" : "border-line text-mute hover:border-mute")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden><path d="M5 12l5 5 9-10" /></svg>
         </button>
         {done && (
@@ -138,7 +140,8 @@ export function ActiveWorkout({ sessionId, exercises, initialSets }: { sessionId
                 </p>
                 {ex.load_kg !== null && <p className="mt-1 text-sm">Carga de trabajo: <span className="num font-semibold">{ex.load_kg} kg</span></p>}
                 {ex.last && <p className="mt-1 text-xs text-faint">Última vez: {ex.last}</p>}
-                {!ex.last && ex.load_kg === null && <p className="mt-2 text-xs leading-relaxed text-mute">{ex.load_guidance}</p>}
+                <ExerciseGuide primary={ex.primary} secondary={ex.secondary} cues={ex.cues} errors={ex.errors} open={!ex.last} />
+                {!ex.last && ex.load_kg === null && <p className="mt-3 text-xs leading-relaxed text-mute">{ex.load_guidance}</p>}
                 <div aria-hidden className="mt-4 grid grid-cols-[1.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] gap-1.5 px-1.5 text-center text-[11px] text-faint sm:gap-2 sm:px-2">
                   <span>#</span><span>{ex.timed ? "" : "kg"}</span><span>{ex.timed ? "seg" : "reps"}</span><span>{ex.timed ? "" : "RIR"}</span><span />
                 </div>
@@ -167,7 +170,7 @@ export function ActiveWorkout({ sessionId, exercises, initialSets }: { sessionId
             <div className="mt-2 grid grid-cols-5 gap-2 sm:grid-cols-10">
               {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
                 <button key={n} type="button" aria-pressed={rpe === n} onClick={() => setRpe(n)}
-                  className={cx("num h-11 rounded-xl border text-sm", rpe === n ? "border-lime bg-lime font-semibold text-on-lime" : "border-line")}>{n}</button>
+                  className={cx("num h-11 rounded-xl border text-sm", rpe === n ? "border-accent bg-accent font-semibold text-on-accent" : "border-line")}>{n}</button>
               ))}
             </div>
           </fieldset>
@@ -176,12 +179,12 @@ export function ActiveWorkout({ sessionId, exercises, initialSets }: { sessionId
             <div className="mt-2 grid grid-cols-5 gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button key={n} type="button" aria-pressed={recovery === n} onClick={() => setRecovery(n)}
-                  className={cx("num h-11 rounded-xl border text-sm", recovery === n ? "border-lime bg-lime font-semibold text-on-lime" : "border-line")}>{n}</button>
+                  className={cx("num h-11 rounded-xl border text-sm", recovery === n ? "border-accent bg-accent font-semibold text-on-accent" : "border-line")}>{n}</button>
               ))}
             </div>
           </fieldset>
           <label className="mt-5 flex flex-col gap-1.5 text-sm text-mute">Notas (opcional)
-            <textarea value={notes} maxLength={1000} rows={2} onChange={(e) => setNotes(e.target.value)} className="rounded-xl border border-line bg-raised px-4 py-3 text-chalk focus:border-lime focus:outline-none" />
+            <textarea value={notes} maxLength={1000} rows={2} onChange={(e) => setNotes(e.target.value)} className="rounded-xl border border-line bg-raised px-4 py-3 text-chalk focus:border-accent focus:outline-none" />
           </label>
           {error && <div className="mt-4"><Notice tone="error">{error}</Notice></div>}
           <div className="mt-5 flex flex-wrap gap-3">

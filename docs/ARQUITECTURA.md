@@ -7,7 +7,7 @@ Documento vivo. Cada fase actualiza la sección **Estado** al final.
 | Área | Decisión | Motivo |
 |---|---|---|
 | Frontend | **Next.js 16 (App Router) + TypeScript + React 19** | SSR para datos privados, Server Actions para mutaciones (las operaciones privilegiadas nunca salen del servidor), un solo despliegue. |
-| Estilos | **Tailwind CSS v4** con tokens de diseño en `globals.css` | Sistema de diseño propio sin dependencia de un kit de componentes genérico. |
+| Estilos | **Tailwind CSS v4** con tokens de diseño en `globals.css` (azul marino + acento azul `#2F6FED`, tipografía Plus Jakarta Sans e Inter; contrastes AA verificados) | Sistema de diseño propio sin dependencia de un kit de componentes genérico. |
 | Backend / BD | **Supabase**: PostgreSQL + Auth + Storage privado | Row Level Security (RLS) nativa, auth con verificación de correo y recuperación de contraseña, buckets privados con URLs firmadas de corta duración. |
 | Validación | **Zod** en servidor (y reutilizada en cliente) | Una sola fuente de verdad para las reglas de entrada. |
 | Pagos | **Stripe Billing** (Checkout + Customer Portal + webhooks firmados) | No tocamos datos de tarjeta (PCI SAQ-A). Prueba gratuita de 30 días nativa. Disponible en EE. UU., UE, LatAm parcial: **verificar país de la entidad legal antes del lanzamiento** (Venezuela no está soportada como país de cuenta Stripe). |

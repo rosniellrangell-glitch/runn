@@ -112,7 +112,7 @@ export function computeEnergy(input: EnergyInput): EnergyResult {
   if (!input.sex)
     notices.push({
       code: "no_sex_data",
-      message: "Sin el dato de variable fisiológica, la estimación usa un valor intermedio y tiene un margen de error mayor.",
+      message: "Como no indicaste tu sexo, la estimación usa un valor intermedio y tiene un margen de error algo mayor.",
     });
 
   const bmiValue = bmi(input.weight_kg, input.height_cm);

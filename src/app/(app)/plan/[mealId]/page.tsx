@@ -29,7 +29,7 @@ export default async function MealPage({ params }: { params: Promise<{ mealId: s
       <header className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm text-mute">{es.slot[meal.slot]}{instructions && ` · ${instructions.prep_minutes} min`}</p>
-          <h1 className="display mt-1 text-3xl font-black sm:text-4xl">{meal.name}</h1>
+          <h1 className="display mt-1 text-3xl font-extrabold sm:text-4xl">{meal.name}</h1>
         </div>
         <MealCheck id={meal.id} done={!!meal.completed_at} label={meal.name} />
       </header>

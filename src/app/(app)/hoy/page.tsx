@@ -39,13 +39,13 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-6">
       <header>
         <p className="text-sm text-mute">{es.weekday[today]}</p>
-        <h1 className="display mt-1 text-4xl font-black sm:text-5xl">Hola, {profile.display_name || "atleta"}</h1>
+        <h1 className="display mt-1 text-4xl font-extrabold sm:text-5xl">Hola, {profile.display_name || "atleta"}</h1>
         {goal && <p className="mt-2 text-mute">Objetivo: {es.goal[goal.goal].toLowerCase()}</p>}
       </header>
 
       {openSession && (
         <Notice title="Tienes una sesión en curso">
-          <Link href={`/entreno/sesion/${openSession.id}`} className="text-lime underline">Continuar la sesión</Link>
+          <Link href={`/entreno/sesion/${openSession.id}`} className="text-accent-ink underline">Continuar la sesión</Link>
         </Notice>
       )}
       {nuevo && <Notice title="Tu plan está listo">Revisa tu menú de la semana y tu rutina. Todo lo que ves son estimaciones que ajustaremos con tus registros.</Notice>}
@@ -61,7 +61,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           {targets ? (
             <>
               <div className="mt-5 flex items-end gap-3">
-                <p className="display num text-5xl font-black">{Math.round(eaten.kcal).toLocaleString("es")}</p>
+                <p className="display num text-5xl font-extrabold">{Math.round(eaten.kcal).toLocaleString("es")}</p>
                 <p className="num pb-1 text-mute">/ {targets.kcal.toLocaleString("es")} kcal estimadas</p>
               </div>
               <div className="mt-4"><Track value={eaten.kcal} max={targets.kcal} label="Calorías del día" /></div>
@@ -84,7 +84,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
               </ul>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-faint">Estimado a partir de las comidas marcadas y de lo que anotas en el diario.</p>
-                <Link href="/diario" className="text-sm text-lime">Anotar algo fuera del plan</Link>
+                <Link href="/diario" className="text-sm text-accent-ink">Anotar algo fuera del plan</Link>
               </div>
             </>
           ) : (

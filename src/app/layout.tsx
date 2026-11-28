@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Manrope } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const display = Archivo({ variable: "--font-display", subsets: ["latin"], axes: ["wdth"], display: "swap" });
-const body = Manrope({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const display = Plus_Jakarta_Sans({ variable: "--font-display", subsets: ["latin"], display: "swap" });
+const body = Inter({ variable: "--font-body", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "RUNN — Entrenamiento y alimentación a tu medida", template: "%s · RUNN" },
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   applicationName: "RUNN",
 };
 
-export const viewport: Viewport = { themeColor: "#101112", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0b1426", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

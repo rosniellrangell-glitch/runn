@@ -14,7 +14,7 @@ type DayRow = {
   program_exercises: {
     position: number; exercise_slug: string; sets: number; rep_min: number; rep_max: number; duration_seconds: number | null;
     rest_seconds: number; target_rir: number; load_kg: number | null; load_guidance: string;
-    exercises: { name_es: string; timed: boolean; alternatives: string[] };
+    exercises: { name_es: string; timed: boolean; alternatives: string[]; primary_muscles: string[]; secondary_muscles: string[]; cues: string[]; common_errors: string[] };
   }[];
 };
 
@@ -27,7 +27,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sessio
 
   const { data: day } = session.program_day_id
     ? await supabase.from("program_days")
-        .select("name, program_exercises(position, exercise_slug, sets, rep_min, rep_max, duration_seconds, rest_seconds, target_rir, load_kg, load_guidance, exercises(name_es, timed, alternatives))")
+        .select("name, program_exercises(position, exercise_slug, sets, rep_min, rep_max, duration_seconds, rest_seconds, target_rir, load_kg, load_guidance, exercises(name_es, timed, alternatives, primary_muscles, secondary_muscles, cues, common_errors))")
         .eq("id", session.program_day_id).maybeSingle<DayRow>()
     : { data: null };
   const exercises = (day?.program_exercises ?? []).sort((a, b) => a.position - b.position);
@@ -39,7 +39,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sessio
     return (
       <div className="flex max-w-3xl flex-col gap-6">
         <Link href="/entreno" className="text-sm text-mute hover:text-chalk">← Entrenamiento</Link>
-        <h1 className="display text-4xl font-black">Sesión completada</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Sesión completada</h1>
         <Card>
           <dl className="grid grid-cols-3 gap-4">
             <div><dt className="text-xs text-mute">Duración</dt><dd className="display num text-2xl font-extrabold">{minutes} min</dd></div>
@@ -55,7 +55,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sessio
                 <li key={s.exercise_slug} className="py-3">
                   <p className="font-medium">{names[s.exercise_slug] ?? s.exercise_slug}</p>
                   <p className="mt-1 text-sm text-mute">{s.reason}</p>
-                  {s.action === "swap" && <Link href={`/entreno/ejercicio/${s.exercise_slug}`} className="mt-1 inline-block text-sm text-lime">Ver alternativas</Link>}
+                  {s.action === "swap" && <Link href={`/entreno/ejercicio/${s.exercise_slug}`} className="mt-1 inline-block text-sm text-accent-ink">Ver alternativas</Link>}
                 </li>
               ))}
             </ul>
@@ -86,6 +86,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sessio
     slug: e.exercise_slug, name: e.exercises.name_es, timed: e.exercises.timed, sets: e.sets, rep_min: e.rep_min, rep_max: e.rep_max,
     duration_seconds: e.duration_seconds, rest_seconds: e.rest_seconds, target_rir: e.target_rir,
     load_kg: e.load_kg === null ? null : Number(e.load_kg), load_guidance: e.load_guidance, last: lastBy.get(e.exercise_slug) ?? null,
+    primary: e.exercises.primary_muscles, secondary: e.exercises.secondary_muscles, cues: e.exercises.cues, errors: e.exercises.common_errors,
   }));
   const sets: LoggedSet[] = (logged ?? []).map((s) => ({ ...s, weight_kg: s.weight_kg === null ? null : Number(s.weight_kg) }));
 
@@ -93,7 +94,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sessio
     <div className="flex max-w-3xl flex-col gap-6">
       <header>
         <p className="text-sm text-mute">Sesión en curso · empezaste a las {new Date(session.started_at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}</p>
-        <h1 className="display mt-1 text-4xl font-black">{day?.name ?? "Entrenamiento libre"}</h1>
+        <h1 className="display mt-1 text-4xl font-extrabold">{day?.name ?? "Entrenamiento libre"}</h1>
       </header>
       <Notice tone="warn">Detente si notas dolor agudo, mareo, dolor en el pecho o falta de aire inusual.</Notice>
       <ActiveWorkout sessionId={sessionId} exercises={list} initialSets={sets} />

@@ -5,6 +5,7 @@ import { completeOnboarding } from "./actions";
 import { Button, Field, inputClass, Notice, cx } from "@/components/ui";
 import { es } from "@/lib/i18n/es";
 import { OPTIONS, type OnboardingInput } from "@/lib/validation/onboarding";
+import { COUNTRIES } from "@/lib/i18n/countries";
 
 type Food = { id: string; name_es: string; category: string };
 const STEPS = ["Sobre ti", "Objetivo", "Entrenamiento", "Alimentación", "Salud", "Resumen"] as const;
@@ -23,9 +24,26 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick}
-      className={cx("min-h-11 rounded-full border px-4 text-sm transition-colors", on ? "border-lime bg-lime text-on-lime font-semibold" : "border-line text-chalk hover:border-mute")}>
+      className={cx("min-h-11 rounded-full border px-4 text-sm transition-colors", on ? "border-accent bg-accent text-on-accent font-semibold" : "border-line text-chalk hover:border-mute")}>
       {children}
     </button>
+  );
+}
+
+/** Casilla numérica: deja escribir y borrar con libertad; solo guarda cuando el número es válido. */
+function NumberInput({ id, value, onValue, label, decimals = 1 }: { id?: string; value: number | null; onValue: (n: number | null) => void; label?: string; decimals?: number }) {
+  const [text, setText] = useState(value === null ? "" : String(value));
+  const [last, setLast] = useState(value);
+  if (value !== last) { setLast(value); setText(value === null ? "" : String(value)); }
+  return (
+    <input id={id} aria-label={label} type="text" inputMode="decimal" autoComplete="off" className={inputClass} value={text}
+      onChange={(e) => {
+        const t = e.target.value.replace(",", ".").replace(/[^0-9.]/g, "");
+        setText(t);
+        const n = Number(t);
+        const v = t === "" || !Number.isFinite(n) ? null : Math.round(n * 10 ** decimals) / 10 ** decimals;
+        setLast(v); onValue(v);
+      }} />
   );
 }
 
@@ -34,7 +52,7 @@ function Choice<T extends string>({ value, options, onChange, labels, name }: { 
     <div role="radiogroup" aria-label={name} className="grid gap-2 sm:grid-cols-2">
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => onChange(o)}
-          className={cx("min-h-14 rounded-2xl border px-4 py-3 text-left text-sm transition-colors", value === o ? "border-lime bg-lime/10 text-chalk" : "border-line text-mute hover:border-mute")}>
+          className={cx("min-h-14 rounded-2xl border px-4 py-3 text-left text-sm transition-colors", value === o ? "border-accent bg-accent/10 text-chalk" : "border-line text-mute hover:border-mute")}>
           {labels[o]}
         </button>
       ))}
@@ -74,13 +92,13 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
     <div className="py-8">
       <p className="text-sm text-mute">Paso {step + 1} de {STEPS.length} · {STEPS[step]}</p>
       <div className="mt-3 grid grid-cols-6 gap-1.5" aria-hidden>
-        {STEPS.map((s, i) => <span key={s} className={cx("h-1.5 rounded-full", i <= step ? "bg-lime" : "bg-raised")} />)}
+        {STEPS.map((s, i) => <span key={s} className={cx("h-1.5 rounded-full", i <= step ? "bg-accent" : "bg-raised")} />)}
       </div>
 
       <div className="mt-8 flex flex-col gap-7">
         {step === 0 && (
           <>
-            <h1 className="display text-4xl font-black">{editing ? "Actualiza tus datos" : <>{name ? `Hola, ${name}.` : "Hola."} Empecemos por ti.</>}</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">{editing ? "Actualiza tus datos" : <>{name ? `Hola, ${name}.` : "Hola."} Empecemos por ti.</>}</h1>
             <Field label="Unidades">
               <div className="flex gap-2">
                 <Chip on={!imperial} onClick={() => set("unit_system", "metric")}>kg · cm</Chip>
@@ -88,44 +106,44 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
               </div>
             </Field>
             <Field label={`Peso actual (${imperial ? "lb" : "kg"})`} htmlFor="weight">
-              <input id="weight" type="number" inputMode="decimal" step="0.1" className={inputClass}
-                value={imperial ? Math.round((v.weight_kg / LB) * 10) / 10 : v.weight_kg}
-                onChange={(e) => set("weight_kg", Math.round((imperial ? Number(e.target.value) * LB : Number(e.target.value)) * 10) / 10)} />
+              <NumberInput id="weight" value={imperial ? Math.round((v.weight_kg / LB) * 10) / 10 : v.weight_kg}
+                onValue={(n) => set("weight_kg", n === null ? 0 : Math.round((imperial ? n * LB : n) * 10) / 10)} />
             </Field>
             {imperial ? (
               <Field label="Altura (pies y pulgadas)">
                 <div className="flex gap-2">
-                  <input aria-label="Pies" type="number" className={inputClass} value={ft} onChange={(e) => set("height_cm", Math.round((Number(e.target.value) * 30.48 + inch * 2.54) * 10) / 10)} />
-                  <input aria-label="Pulgadas" type="number" className={inputClass} value={inch} onChange={(e) => set("height_cm", Math.round((ft * 30.48 + Number(e.target.value) * 2.54) * 10) / 10)} />
+                  <NumberInput label="Pies" value={ft} decimals={0} onValue={(n) => set("height_cm", Math.round(((n ?? 0) * 30.48 + inch * 2.54) * 10) / 10)} />
+                  <NumberInput label="Pulgadas" value={inch} decimals={0} onValue={(n) => set("height_cm", Math.round((ft * 30.48 + (n ?? 0) * 2.54) * 10) / 10)} />
                 </div>
               </Field>
             ) : (
               <Field label="Altura (cm)" htmlFor="height">
-                <input id="height" type="number" inputMode="numeric" className={inputClass} value={v.height_cm} onChange={(e) => set("height_cm", Number(e.target.value))} />
+                <NumberInput id="height" value={v.height_cm} decimals={0} onValue={(n) => set("height_cm", n ?? 0)} />
               </Field>
             )}
-            <Field label="Variable fisiológica para el cálculo (opcional)" hint="Mejora la precisión de la estimación de energía. Si prefieres no indicarla, usamos un valor intermedio con más margen de error.">
+            <Field label="Sexo (opcional)" hint="Solo se usa para calcular mejor tus calorías. Si prefieres no decirlo, usamos un valor intermedio.">
               <div className="flex flex-wrap gap-2">
-                <Chip on={v.sex === "female"} onClick={() => set("sex", "female")}>Femenina</Chip>
-                <Chip on={v.sex === "male"} onClick={() => set("sex", "male")}>Masculina</Chip>
-                <Chip on={v.sex === null} onClick={() => set("sex", null)}>Prefiero no indicarla</Chip>
+                <Chip on={v.sex === "female"} onClick={() => set("sex", "female")}>Mujer</Chip>
+                <Chip on={v.sex === "male"} onClick={() => set("sex", "male")}>Hombre</Chip>
+                <Chip on={v.sex === null} onClick={() => set("sex", null)}>Prefiero no decirlo</Chip>
               </div>
             </Field>
-            <Field label="País de residencia (código de 2 letras, opcional)" htmlFor="country" hint="Ejemplo: VE, MX, ES, US. Nos ayuda con unidades y moneda.">
-              <input id="country" maxLength={2} className={cx(inputClass, "uppercase")} value={v.country ?? ""}
-                onChange={(e) => { const c = e.target.value.toUpperCase().replace(/[^A-Z]/g, ""); set("country", c.length === 2 ? c : null); }} />
+            <Field label="País donde vives (opcional)" htmlFor="country" hint="Nos ayuda a sugerir unidades, moneda y alimentos habituales.">
+              <select id="country" className={inputClass} value={v.country ?? ""} onChange={(e) => set("country", e.target.value || null)}>
+                <option value="">Prefiero no indicarlo</option>
+                {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              </select>
             </Field>
           </>
         )}
 
         {step === 1 && (
           <>
-            <h1 className="display text-4xl font-black">¿Qué quieres conseguir?</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">¿Qué quieres conseguir?</h1>
             <Choice name="Objetivo" value={v.goal} options={["gain_muscle", "lose_fat", "recomposition", "endurance", "maintain"] as const} labels={es.goal} onChange={(g) => set("goal", g)} />
             <Field label={`Peso objetivo (${imperial ? "lb" : "kg"}, opcional)`} htmlFor="target" hint="Solo lo usamos para estimar plazos aproximados.">
-              <input id="target" type="number" inputMode="decimal" className={inputClass}
-                value={v.target_weight_kg === null ? "" : imperial ? Math.round(v.target_weight_kg / LB) : v.target_weight_kg}
-                onChange={(e) => set("target_weight_kg", e.target.value === "" ? null : Math.round((imperial ? Number(e.target.value) * LB : Number(e.target.value)) * 10) / 10)} />
+              <NumberInput id="target" value={v.target_weight_kg === null ? null : imperial ? Math.round(v.target_weight_kg / LB) : v.target_weight_kg}
+                onValue={(n) => set("target_weight_kg", n === null || n === 0 ? null : Math.round((imperial ? n * LB : n) * 10) / 10)} />
             </Field>
             <Field label="¿Qué esperas de RUNN? (opcional)" htmlFor="exp">
               <textarea id="exp" maxLength={500} rows={3} className={cx(inputClass, "h-auto py-3")} value={v.expectations ?? ""}
@@ -137,7 +155,7 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
 
         {step === 2 && (
           <>
-            <h1 className="display text-4xl font-black">Tu entrenamiento</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">Tu entrenamiento</h1>
             <Field label="Experiencia">
               <Choice name="Experiencia" value={v.experience} options={["beginner", "intermediate", "advanced"] as const} labels={{
                 beginner: "Principiante · menos de 6 meses entrenando con constancia",
@@ -151,7 +169,7 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
               </div>
             </Field>
             <Field label={`Duración de cada sesión: ${v.session_minutes} min`} htmlFor="mins">
-              <input id="mins" type="range" min={20} max={120} step={5} value={v.session_minutes} onChange={(e) => set("session_minutes", Number(e.target.value))} className="accent-[var(--lime)]" />
+              <input id="mins" type="range" min={20} max={120} step={5} value={v.session_minutes} onChange={(e) => set("session_minutes", Number(e.target.value))} className="accent-[var(--accent)]" />
             </Field>
             <Field label="¿Dónde entrenas?">
               <Choice name="Lugar" value={v.location} options={["gym", "home", "outdoor"] as const} labels={es.location} onChange={(x) => set("location", x)} />
@@ -176,7 +194,7 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
 
         {step === 3 && (
           <>
-            <h1 className="display text-4xl font-black">Tu alimentación</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">Tu alimentación</h1>
             <Field label="Estilo">
               <Choice name="Estilo" value={v.style} options={["balanced", "budget", "high_protein", "traditional", "vegetarian", "lactose_free"] as const} labels={es.style} onChange={(x) => set("style", x)} />
             </Field>
@@ -191,7 +209,7 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
               </div>
             </Field>
             <label className="flex items-center gap-3 text-sm">
-              <input type="checkbox" className="size-5 accent-[var(--lime)]" checked={v.lactose_intolerant} onChange={(e) => set("lactose_intolerant", e.target.checked)} />
+              <input type="checkbox" className="size-5 accent-[var(--accent)]" checked={v.lactose_intolerant} onChange={(e) => set("lactose_intolerant", e.target.checked)} />
               Tengo intolerancia a la lactosa
             </label>
             <Field label="Presupuesto para la comida">
@@ -214,19 +232,19 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
 
         {step === 4 && (
           <>
-            <h1 className="display text-4xl font-black">Tu salud, solo si quieres</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">Tu salud, solo si quieres</h1>
             <p className="text-mute">
               Algunas situaciones cambian lo que es seguro recomendar. Si nos las indicas, ajustaremos el plan (por ejemplo, sin déficit calórico) y te
               sugeriremos consultar a un profesional. Estos datos son privados y puedes borrarlos cuando quieras.
             </p>
             <label className="flex items-start gap-3 rounded-2xl border border-line p-4 text-sm">
-              <input type="checkbox" className="mt-0.5 size-5 accent-[var(--lime)]" checked={v.health_consent} onChange={(e) => set("health_consent", e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-5 accent-[var(--accent)]" checked={v.health_consent} onChange={(e) => set("health_consent", e.target.checked)} />
               <span>Doy mi consentimiento explícito para que RUNN guarde y use estos datos de salud únicamente para adaptar mi plan.</span>
             </label>
             {v.health_consent && (
               <>
                 <label className="flex items-center gap-3 text-sm">
-                  <input type="checkbox" className="size-5 accent-[var(--lime)]" checked={v.pregnant_or_lactating} onChange={(e) => set("pregnant_or_lactating", e.target.checked)} />
+                  <input type="checkbox" className="size-5 accent-[var(--accent)]" checked={v.pregnant_or_lactating} onChange={(e) => set("pregnant_or_lactating", e.target.checked)} />
                   Estoy embarazada o en periodo de lactancia
                 </label>
                 <Field label="Condiciones relevantes">
@@ -245,7 +263,7 @@ export function Wizard({ name, foods, initial: start0, editing = false }: { name
 
         {step === 5 && (
           <>
-            <h1 className="display text-4xl font-black">Todo listo</h1>
+            <h1 className="display text-3xl font-bold sm:text-4xl">Todo listo</h1>
             <dl className="grid gap-4 rounded-[var(--radius-card)] bg-surface p-6 text-sm sm:grid-cols-2">
               {([
                 ["Objetivo", es.goal[v.goal]],

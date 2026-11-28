@@ -36,7 +36,7 @@ export async function getCurrentMealPlan(supabase: SupabaseClient, userId: strin
 export type ProgramExerciseRow = {
   id: string; position: number; exercise_slug: string; sets: number; rep_min: number; rep_max: number; duration_seconds: number | null;
   rest_seconds: number; target_rir: number; load_kg: number | null; load_guidance: string;
-  exercises: { name_es: string; primary_muscles: string[]; difficulty: number; timed: boolean };
+  exercises: { name_es: string; primary_muscles: string[]; secondary_muscles: string[]; difficulty: number; timed: boolean; cues: string[]; common_errors: string[] };
 };
 export type ProgramDayRow = { id: string; position: number; weekday: number; name: string; warmup: string[]; program_exercises: ProgramExerciseRow[] };
 
@@ -46,7 +46,7 @@ export async function getActiveProgram(supabase: SupabaseClient, userId: string)
   if (!program) return null;
   const { data: days, error } = await supabase
     .from("program_days")
-    .select("id, position, weekday, name, warmup, program_exercises(id, position, exercise_slug, sets, rep_min, rep_max, duration_seconds, rest_seconds, target_rir, load_kg, load_guidance, exercises(name_es, primary_muscles, difficulty, timed))")
+    .select("id, position, weekday, name, warmup, program_exercises(id, position, exercise_slug, sets, rep_min, rep_max, duration_seconds, rest_seconds, target_rir, load_kg, load_guidance, exercises(name_es, primary_muscles, secondary_muscles, difficulty, timed, cues, common_errors))")
     .eq("program_id", program.id)
     .order("weekday")
     .returns<ProgramDayRow[]>();

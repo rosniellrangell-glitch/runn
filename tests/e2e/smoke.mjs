@@ -79,7 +79,9 @@ await shot("01-onboarding");
 // Onboarding
 await page.fill("#weight", "82");
 await page.fill("#height", "176");
-await page.getByRole("button", { name: "Masculina" }).click();
+await page.getByRole("button", { name: "Hombre", exact: true }).click();
+await page.selectOption("#country", "VE");
+assert.equal(await page.locator("#country").inputValue(), "VE", "país seleccionado");
 await page.getByRole("button", { name: "Continuar" }).click();
 await page.getByRole("radio", { name: "Perder grasa" }).click();
 await page.fill("#target", "76");

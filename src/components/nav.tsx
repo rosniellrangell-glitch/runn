@@ -33,7 +33,7 @@ export function AppNav() {
           {ITEMS.map((it) => (
             <Link key={it.href} href={it.href} aria-current={active(it.href) ? "page" : undefined}
               className={cx("flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium", active(it.href) ? "bg-raised text-chalk" : "text-mute hover:text-chalk")}>
-              <span className={active(it.href) ? "text-lime" : ""}><Icon d={it.icon} /></span>{it.label}
+              <span className={active(it.href) ? "text-accent-ink" : ""}><Icon d={it.icon} /></span>{it.label}
             </Link>
           ))}
         </nav>
@@ -43,7 +43,7 @@ export function AppNav() {
           {ITEMS.map((it) => (
             <li key={it.href}>
               <Link href={it.href} aria-current={active(it.href) ? "page" : undefined}
-                className={cx("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active(it.href) ? "text-lime" : "text-mute")}>
+                className={cx("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium", active(it.href) ? "text-accent-ink" : "text-mute")}>
                 <Icon d={it.icon} />{it.label}
               </Link>
             </li>

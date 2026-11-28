@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getUserBundle } from "@/lib/dal";
 import { getActiveProgram } from "@/lib/services/queries";
 import { Button, Card } from "@/components/ui";
+import { ExerciseGuide } from "@/components/exercise-guide";
 import { startSession } from "../actions";
 import { es } from "@/lib/i18n/es";
 
@@ -25,7 +26,7 @@ export default async function DayPage({ params }: { params: Promise<{ dayId: str
       <Link href="/entreno" className="text-sm text-mute hover:text-chalk">← Entrenamiento</Link>
       <header>
         <p className="text-sm text-mute">{es.weekday[day.weekday]}</p>
-        <h1 className="display mt-1 text-4xl font-black">{day.name}</h1>
+        <h1 className="display mt-1 text-4xl font-extrabold">{day.name}</h1>
       </header>
 
       <Card>
@@ -40,7 +41,7 @@ export default async function DayPage({ params }: { params: Promise<{ dayId: str
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs text-faint">Ejercicio {i + 1} · {p.exercises.primary_muscles.join(", ")}</p>
-                  <Link href={`/entreno/ejercicio/${p.exercise_slug}`} className="mt-0.5 block text-lg font-semibold hover:text-lime">{p.exercises.name_es}</Link>
+                  <Link href={`/entreno/ejercicio/${p.exercise_slug}`} className="mt-0.5 block text-lg font-semibold hover:text-accent-ink">{p.exercises.name_es}</Link>
                 </div>
               </div>
               <dl className="mt-4 grid grid-cols-3 gap-3">
@@ -48,6 +49,7 @@ export default async function DayPage({ params }: { params: Promise<{ dayId: str
                 <div><dt className="text-xs text-mute">{p.duration_seconds ? "Duración" : "Repeticiones"}</dt><dd className="display num text-2xl font-extrabold">{p.duration_seconds ? (p.duration_seconds >= 120 ? `${Math.round(p.duration_seconds / 60)}′` : `${p.duration_seconds}″`) : `${p.rep_min}–${p.rep_max}`}</dd></div>
                 <div><dt className="text-xs text-mute">Descanso</dt><dd className="display num whitespace-nowrap text-2xl font-extrabold">{fmtRest(p.rest_seconds)}</dd></div>
               </dl>
+              <ExerciseGuide primary={p.exercises.primary_muscles} secondary={p.exercises.secondary_muscles} cues={p.exercises.cues} errors={p.exercises.common_errors} open={i === 0} />
               <p className="mt-4 text-sm leading-relaxed text-mute">{p.load_guidance}</p>
               {p.load_kg !== null && <p className="mt-2 text-sm">Carga de trabajo actual: <span className="num font-semibold">{p.load_kg} kg</span></p>}
             </Card>

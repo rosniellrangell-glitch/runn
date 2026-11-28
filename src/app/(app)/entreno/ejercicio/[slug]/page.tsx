@@ -22,7 +22,7 @@ export default async function ExercisePage({ params }: { params: Promise<{ slug:
       <Link href="/entreno" className="text-sm text-mute hover:text-chalk">← Entrenamiento</Link>
       <header>
         <p className="text-sm text-mute">{DIFF[ex.difficulty]} · {ex.primary_muscles.join(", ")}{ex.secondary_muscles.length > 0 && ` (y ${ex.secondary_muscles.join(", ")})`}</p>
-        <h1 className="display mt-1 text-4xl font-black">{ex.name_es}</h1>
+        <h1 className="display mt-1 text-4xl font-extrabold">{ex.name_es}</h1>
       </header>
       {ex.media_url ? (
         <video src={ex.media_url} controls muted playsInline className="w-full rounded-[var(--radius-card)] bg-surface" />

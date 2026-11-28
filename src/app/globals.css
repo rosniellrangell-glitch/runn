@@ -2,16 +2,17 @@
 
 /* ── RUNN design tokens ── modo oscuro como experiencia principal */
 :root {
-  --bg: #101112;
-  --surface: #191b1d;
-  --raised: #22252a;
-  --line: #2e3237;
-  --chalk: #eceee6;
-  --mute: #9aa198;
-  --faint: #6b716a;
-  --lime: #c8f23a;
-  --lime-dim: #8fae22;
-  --on-lime: #101112;
+  --bg: #0b1426;
+  --surface: #121e36;
+  --raised: #1a2947;
+  --line: #26375a;
+  --chalk: #edf2fa;
+  --mute: #9aa8c1;
+  --faint: #7d8ba6;
+  --accent: #2f6fed;       /* rellenos y botones: texto blanco encima (contraste 4,5:1) */
+  --accent-dim: #2459c4;
+  --accent-ink: #5b9bff;   /* enlaces y textos destacados sobre fondo oscuro (6:1) */
+  --on-accent: #ffffff;
   --amber: #f2b544;
   --danger: #ff6b5a;
   color-scheme: dark;
@@ -25,9 +26,10 @@
   --color-chalk: var(--chalk);
   --color-mute: var(--mute);
   --color-faint: var(--faint);
-  --color-lime: var(--lime);
-  --color-lime-dim: var(--lime-dim);
-  --color-on-lime: var(--on-lime);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
   --color-amber: var(--amber);
   --color-danger: var(--danger);
   --font-sans: var(--font-body);
@@ -43,31 +45,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Display expandido: cifras y titulares */
+/* Titulares y cifras */
 .display {
   font-family: var(--font-display), system-ui, sans-serif;
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
 }
 .num { font-variant-numeric: tabular-nums; }
 
-:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 6px; }
 
 /* Pista: carriles de atletismo como medida de progreso */
 .track {
   position: relative;
   height: 10px;
   border-radius: 999px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%),
-    var(--raised);
+  background: var(--raised);
   overflow: hidden;
 }
 .track > span {
   position: absolute; inset: 0 auto 0 0;
-  background: var(--lime);
+  background: linear-gradient(90deg, var(--accent), var(--accent-ink));
   border-radius: 999px;
   transition: width 600ms cubic-bezier(.2,.8,.2,1);
 }

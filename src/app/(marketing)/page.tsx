@@ -45,7 +45,7 @@ export default function Landing() {
         {/* Hero */}
         <section className="grid gap-10 pb-20 pt-8 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:pt-16">
           <div>
-            <h1 className="display text-[clamp(2.6rem,7vw,5.2rem)] font-black">
+            <h1 className="display text-[clamp(2.6rem,7vw,5.2rem)] font-extrabold">
               Entrena con plan.
               <br />
               Come con números claros.
@@ -64,7 +64,7 @@ export default function Landing() {
             <p className="text-xs text-faint">Ejemplo calculado para un perfil de muestra · Lunes</p>
             <div className="mt-4 flex items-end justify-between gap-4">
               <div>
-                <p className="display num text-5xl font-black">{day.totals.kcal.toLocaleString("es")}</p>
+                <p className="display num text-5xl font-extrabold">{day.totals.kcal.toLocaleString("es")}</p>
                 <p className="mt-1 text-sm text-mute">kcal estimadas del día · objetivo {energy.target.kcal.toLocaleString("es")}</p>
               </div>
             </div>
@@ -106,7 +106,7 @@ export default function Landing() {
               ["RUNN ajusta", "Sube cargas cuando completas el rango y revisa calorías con tu tendencia de dos semanas, no con un pesaje suelto."],
             ].map(([t, d], i) => (
               <li key={t}>
-                <p className="display num text-5xl font-black text-lime">{i + 1}</p>
+                <p className="display num text-5xl font-extrabold text-accent-ink">{i + 1}</p>
                 <p className="mt-3 font-semibold">{t}</p>
                 <p className="mt-2 text-sm leading-relaxed text-mute">{d}</p>
               </li>
@@ -147,7 +147,7 @@ export default function Landing() {
         <section className="border-t border-line py-20">
           <div className="mx-auto max-w-md rounded-[1.75rem] bg-surface p-8 text-center">
             <p className="font-semibold">RUNN Premium</p>
-            <p className="display num mt-4 text-6xl font-black">US$5<span className="text-xl text-mute">/mes</span></p>
+            <p className="display num mt-4 text-6xl font-extrabold">US$5<span className="text-xl text-mute">/mes</span></p>
             <p className="mt-3 text-sm text-mute">Primer mes gratis para cuentas nuevas. Te avisamos antes del primer cobro y cancelas en dos toques.</p>
             <ButtonLink href="/registro" size="lg" className="mt-7 w-full">Empezar mi mes gratis</ButtonLink>
           </div>

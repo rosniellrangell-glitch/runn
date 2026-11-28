@@ -30,7 +30,7 @@ export default async function DiaryPage({ searchParams }: { searchParams: Promis
     <div className="flex max-w-3xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-4xl font-black">Diario</h1>
+          <h1 className="display text-3xl font-bold sm:text-4xl">Diario</h1>
           <p className="mt-2 capitalize text-mute">{pretty}</p>
         </div>
         <nav aria-label="Cambiar día" className="flex gap-2">

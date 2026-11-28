@@ -16,7 +16,7 @@ export default async function TrainingPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="display text-4xl font-black">Entrenamiento</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Entrenamiento</h1>
         <p className="mt-2 text-mute">{SPLIT_LABEL[program.program.split] ?? program.program.split}{goal && ` · ${es.experience[goal.experience]} · ${goal.session_minutes} min`}</p>
       </header>
 
@@ -25,9 +25,9 @@ export default async function TrainingPage() {
         {es.weekdayShort.map((d, i) => {
           const day = program.days.find((x) => x.weekday === i);
           return (
-            <li key={i} className={cx("flex flex-col items-center gap-1 rounded-2xl py-3 text-xs", day ? "bg-surface" : "text-faint", i === today && "ring-2 ring-lime")}>
+            <li key={i} className={cx("flex flex-col items-center gap-1 rounded-2xl py-3 text-xs", day ? "bg-surface" : "text-faint", i === today && "ring-2 ring-accent")}>
               <span className="font-semibold">{d}</span>
-              <span className={cx("size-2 rounded-full", day ? (day.name === "Recuperación activa" ? "bg-mute" : "bg-lime") : "bg-transparent")} aria-hidden />
+              <span className={cx("size-2 rounded-full", day ? (day.name === "Recuperación activa" ? "bg-mute" : "bg-accent") : "bg-transparent")} aria-hidden />
               <span className="sr-only">{day ? day.name : "Descanso"}</span>
             </li>
           );

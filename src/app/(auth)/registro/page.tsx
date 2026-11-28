@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Crear cuenta" };
 
 export default function SignUpPage() {
   return (
-    <AuthShell title="Crea tu cuenta" lead="Después te haremos unas preguntas para armar tu plan." footer={<>¿Ya tienes cuenta? <Link href="/login" className="text-lime">Entra</Link></>}>
+    <AuthShell title="Crea tu cuenta" lead="Después te haremos unas preguntas para armar tu plan." footer={<>¿Ya tienes cuenta? <Link href="/login" className="text-accent-ink">Entra</Link></>}>
       <SignUpForm />
     </AuthShell>
   );

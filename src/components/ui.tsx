@@ -5,9 +5,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cx("display inline-flex items-center gap-2 text-xl font-black tracking-tight", className)} aria-label="RUNN">
+    <span className={cx("display inline-flex items-center gap-2 text-xl font-extrabold tracking-tight", className)} aria-label="RUNN">
       <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden>
-        <path d="M6 52 L26 12 h12 L18 52z M30 52 L50 12 h12 L42 52z" fill="var(--lime)" />
+        <path d="M6 52 L26 12 h12 L18 52z M30 52 L50 12 h12 L42 52z" fill="var(--accent)" />
       </svg>
       RUNN
     </span>
@@ -19,7 +19,7 @@ const btn = ({ variant = "primary", size = "md" }: BtnProps) =>
   cx(
     "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none",
     size === "lg" ? "h-14 px-7 text-base" : "h-11 px-5 text-sm",
-    variant === "primary" && "bg-lime text-on-lime hover:bg-[#d6ff52] active:bg-lime-dim",
+    variant === "primary" && "bg-accent text-on-accent hover:bg-[#4580f0] active:bg-accent-dim",
     variant === "ghost" && "border border-line text-chalk hover:border-mute",
     variant === "quiet" && "text-mute hover:text-chalk",
     variant === "danger" && "border border-danger/50 text-danger hover:bg-danger/10",
@@ -74,7 +74,7 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 }
 
 export const inputClass =
-  "h-12 w-full rounded-xl border border-line bg-raised px-4 text-chalk placeholder:text-faint focus:border-lime focus:outline-none aria-[invalid=true]:border-danger";
+  "h-12 w-full rounded-xl border border-line bg-raised px-4 text-chalk placeholder:text-faint focus:border-accent focus:outline-none aria-[invalid=true]:border-danger";
 
 export function Stat({ value, unit, label }: { value: string | number; unit?: string; label: string }) {
   return (

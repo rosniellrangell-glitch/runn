@@ -19,8 +19,8 @@ export function WeightChart({ points }: { points: { date: string; weight_kg: num
             <text x={4} y={y(g) + 4} fill="var(--faint)" fontSize="11">{g.toFixed(1)}</text>
           </g>
         ))}
-        <path d={path} fill="none" stroke="var(--lime)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        {data.map((d, i) => <circle key={d.date} cx={x(t[i])} cy={y(d.weight_kg)} r="3.5" fill="var(--bg)" stroke="var(--lime)" strokeWidth="2" />)}
+        <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {data.map((d, i) => <circle key={d.date} cx={x(t[i])} cy={y(d.weight_kg)} r="3.5" fill="var(--bg)" stroke="var(--accent)" strokeWidth="2" />)}
       </svg>
     </figure>
   );

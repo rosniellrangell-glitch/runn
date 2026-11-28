@@ -30,11 +30,11 @@ export function PhotoCompare({ photos }: { photos: Photo[] }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={before.url} alt={`Antes: ${before.label}`} className="absolute inset-0 size-full object-cover" draggable={false} />
         </div>
-        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-lime" style={{ left: `${pos}%` }} aria-hidden />
+        <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent" style={{ left: `${pos}%` }} aria-hidden />
         <span className="absolute left-3 top-3 rounded-full bg-bg/80 px-3 py-1 text-xs">Antes</span>
         <span className="absolute right-3 top-3 rounded-full bg-bg/80 px-3 py-1 text-xs">Después</span>
       </div>
-      <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-label="Deslizar para comparar" className="mx-auto w-full max-w-md accent-[var(--lime)]" />
+      <input type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} aria-label="Deslizar para comparar" className="mx-auto w-full max-w-md accent-[var(--accent)]" />
     </div>
   );
 }

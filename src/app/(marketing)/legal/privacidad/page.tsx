@@ -6,7 +6,7 @@ export default function Privacy() {
       <h2>Qué datos tratamos</h2>
       <ul>
         <li>Cuenta: nombre o apodo, correo y fecha de nacimiento.</li>
-        <li>Perfil físico: peso, altura, objetivo y, solo si decides indicarla, variable fisiológica para el cálculo.</li>
+        <li>Perfil físico: peso, altura, objetivo y, solo si decides indicarlo, tu sexo para calcular mejor las calorías.</li>
         <li>Datos de salud (alergias, condiciones, embarazo, lesiones): solo con tu consentimiento explícito y únicamente para adaptar tu plan.</li>
         <li>Registros: comidas, entrenamientos, pesos y medidas que introduces.</li>
         <li>Fotografías de progreso (cuando estén disponibles): privadas, en almacenamiento sin acceso público.</li>

@@ -33,7 +33,7 @@ export default async function PhotosPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <Link href="/progreso" className="text-sm text-mute hover:text-chalk">← Progreso</Link>
       <header>
-        <h1 className="display text-4xl font-black">Fotos de progreso</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Fotos de progreso</h1>
         <p className="mt-2 text-mute">Opcional. Todo RUNN funciona sin fotos.</p>
       </header>
 

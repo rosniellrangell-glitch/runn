@@ -23,7 +23,7 @@ export default async function ShoppingPage() {
     <div className="flex max-w-3xl flex-col gap-6">
       <Link href="/plan" className="text-sm text-mute hover:text-chalk">← Alimentación</Link>
       <header>
-        <h1 className="display text-4xl font-black">Lista de compras</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Lista de compras</h1>
         <p className="mt-2 text-mute">Cantidades totales para los 7 días. Los granos y legumbres van en seco; las carnes y verduras, en crudo.</p>
       </header>
       {groups.map((g) => (
@@ -33,7 +33,7 @@ export default async function ShoppingPage() {
             {list.filter((l) => l.group === g).map((l) => (
               <li key={l.food_id} className="flex items-baseline justify-between gap-4 py-2.5">
                 <label className="flex min-w-0 items-center gap-3">
-                  <input type="checkbox" className="size-5 accent-[var(--lime)]" />
+                  <input type="checkbox" className="size-5 accent-[var(--accent)]" />
                   <span>{l.name}</span>
                 </label>
                 <span className="num max-w-[50%] text-right text-sm text-mute">

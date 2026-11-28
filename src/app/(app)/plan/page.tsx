@@ -18,7 +18,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   if (!current) {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="display text-4xl font-black">Alimentación</h1>
+        <h1 className="display text-3xl font-bold sm:text-4xl">Alimentación</h1>
         <EmptyState title="Todavía no hay menú" action={<RegenerateButton />}>Genera tu primer menú semanal.</EmptyState>
       </div>
     );
@@ -31,7 +31,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="display text-4xl font-black">Alimentación</h1>
+          <h1 className="display text-3xl font-bold sm:text-4xl">Alimentación</h1>
           <p className="mt-2 text-mute">{prefs && es.style[prefs.style]} · objetivo estimado {plan.targets.kcal.toLocaleString("es")} kcal y {plan.targets.protein_g} g de proteína al día</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -43,7 +43,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
       <nav aria-label="Día de la semana" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {es.weekday.map((d, i) => (
           <Link key={d} href={`/plan?dia=${i}`} aria-current={i === day ? "page" : undefined}
-            className={cx("flex h-14 min-w-14 flex-col items-center justify-center rounded-2xl px-3 text-sm", i === day ? "bg-lime text-on-lime font-semibold" : "bg-surface text-mute hover:text-chalk")}>
+            className={cx("flex h-14 min-w-14 flex-col items-center justify-center rounded-2xl px-3 text-sm", i === day ? "bg-accent text-on-accent font-semibold" : "bg-surface text-mute hover:text-chalk")}>
             <span>{d.slice(0, 3)}</span>{i === today && <span className="text-[10px]">hoy</span>}
           </Link>
         ))}
@@ -65,7 +65,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
               <MealCheck id={m.id} done={!!m.completed_at} label={m.name} />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-faint">{es.slot[m.slot]}</p>
-                <Link href={`/plan/${m.id}`} className="mt-0.5 block font-semibold hover:text-lime">{m.name}</Link>
+                <Link href={`/plan/${m.id}`} className="mt-0.5 block font-semibold hover:text-accent-ink">{m.name}</Link>
                 <p className="mt-2 text-sm text-mute">{m.items.map((i) => `${i.name} ${i.grams} g`).join(" · ")}</p>
                 <p className="num mt-2 text-sm">{Math.round(m.kcal)} kcal · P {Math.round(m.protein_g)} g · C {Math.round(m.carbs_g)} g · G {Math.round(m.fat_g)} g</p>
               </div>

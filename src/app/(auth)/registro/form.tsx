@@ -25,7 +25,7 @@ export function SignUpForm() {
         <input id="birth_date" name="birth_date" defaultValue={state?.values?.birth_date} type="date" required className={inputClass} aria-invalid={!!err.birth_date} />
       </Field>
       <label className="flex items-start gap-3 text-sm text-mute">
-        <input type="checkbox" name="accept_legal" className="mt-1 size-4 accent-[var(--lime)]" aria-invalid={!!err.accept_legal} />
+        <input type="checkbox" name="accept_legal" className="mt-1 size-4 accent-[var(--accent)]" aria-invalid={!!err.accept_legal} />
         <span>
           Acepto los <Link href="/legal/terminos" className="text-chalk underline" target="_blank">términos</Link> y la{" "}
           <Link href="/legal/privacidad" className="text-chalk underline" target="_blank">política de privacidad</Link>.
