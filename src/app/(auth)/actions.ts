@@ -9,6 +9,12 @@ import {
 
 const GENERIC_LOGIN_ERROR = "Correo o contraseña incorrectos.";
 
+/** En local los correos no salen a internet: Supabase los guarda en el buzón de pruebas (Mailpit). */
+const LOCAL_MAIL_HINT =
+  /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "")
+    ? " Estás en modo local: el correo no llega a tu bandeja real, ábrelo en el buzón de pruebas http://127.0.0.1:54324."
+    : "";
+
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const values = keep(form, ["display_name", "email", "birth_date"]);
   const parsed = signUpSchema.safeParse(Object.fromEntries(form));
@@ -30,7 +36,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     // No revelar si el correo ya existe.
     console.error("signUp", error.code);
   }
-  return { ok: true, message: `Te enviamos un enlace a ${email}. Ábrelo para verificar tu correo y continuar.` };
+  return { ok: true, message: `Te enviamos un enlace a ${email}. Ábrelo para verificar tu correo y continuar.${LOCAL_MAIL_HINT}` };
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
@@ -40,7 +46,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
-    if (error.code === "email_not_confirmed") return { message: "Verifica tu correo antes de entrar. Revisa tu bandeja de entrada.", values };
+    if (error.code === "email_not_confirmed") return { message: `Verifica tu correo antes de entrar. Revisa tu bandeja de entrada.${LOCAL_MAIL_HINT}`, values };
     if (error.status === 429) return { message: "Demasiados intentos. Espera unos minutos y vuelve a probar.", values };
     return { message: GENERIC_LOGIN_ERROR, values };
   }
@@ -55,7 +61,7 @@ export async function requestReset(_: FormState, form: FormData): Promise<FormSt
     redirectTo: `${publicEnv().NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/auth/nueva-clave`,
   });
   // Misma respuesta exista o no la cuenta.
-  return { ok: true, message: "Si existe una cuenta con ese correo, recibirás un enlace para crear una contraseña nueva." };
+  return { ok: true, message: `Si existe una cuenta con ese correo, recibirás un enlace para crear una contraseña nueva.${LOCAL_MAIL_HINT}` };
 }
 
 export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
