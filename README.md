@@ -41,6 +41,7 @@ Los correos de verificación y recuperación se ven en el buzón de pruebas: htt
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Compilación de producción |
+| `npm run preview` | Compila y arranca en modo producción (recomendado para probar; no depende del canal de recarga en caliente) |
 | `npm test` | Pruebas de los motores (energía, menús, rutinas, progresión, proyección) |
 | `npm run test:db` | Aplica migraciones en un Postgres temporal y prueba RLS, alta y consentimientos |
 | `npm run setup:env` | Crea o actualiza `.env.local` desde el Supabase local |

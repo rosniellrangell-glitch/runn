@@ -11,7 +11,8 @@
     "test:db": "bash scripts/test-db.sh",
     "db:seed:generate": "tsx scripts/generate-seed.ts",
     "typecheck": "tsc --noEmit",
-    "setup:env": "node scripts/setup-env.mjs"
+    "setup:env": "node scripts/setup-env.mjs",
+    "preview": "next build && next start"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

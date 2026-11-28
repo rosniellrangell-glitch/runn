@@ -6,6 +6,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Excluye estáticos e imágenes. El webhook de Stripe no necesita sesión.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/stripe/webhook|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)"],
+  // Excluye todo lo interno de Next.js (estáticos, imágenes, canal de recarga en desarrollo),
+  // archivos estáticos y el webhook de Stripe, que no necesita sesión.
+  matcher: ["/((?!_next/|favicon.ico|icon.svg|api/stripe/webhook|.*\\.(?:svg|png|jpg|jpeg|webp)$).*)"],
 };
